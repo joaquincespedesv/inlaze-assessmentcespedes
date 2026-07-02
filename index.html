@@ -607,49 +607,70 @@
 <div class="section reveal" id="transparencia">
   <div class="eyebrow">Alcance</div>
   <h2 class="section-title">Transparencia del Prototipo</h2>
-  <p class="section-sub">Qué fue implementado, qué decide el recruiter y qué queda para producción.</p>
+  <p class="section-sub">Qué fue implementado realmente, qué permanece bajo decisión humana, qué componentes son simulados y cuál sería el siguiente paso hacia producción.</p>
 
-  <div class="transp-grid">
+  <div class="transp-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
 
     <div class="transp-card">
-      <h4>Alcance del prototipo</h4>
+      <h4>Implementado (Real)</h4>
       <ul>
-        <li><span class="check">✓</span> Prompt ejecutado sobre los seis candidatos del Anexo.</li>
-        <li><span class="check">✓</span> Evaluación real realizada mediante Claude API.</li>
-        <li><span class="check">✓</span> JSON generado por el modelo.</li>
-        <li><span class="check">✓</span> Registro manual en Google Sheets simulando la integración.</li>
+        <li><span class="check">✔</span> Claude API utilizada para evaluar candidatos.</li>
+        <li><span class="check">✔</span> Prompt ejecutado sobre los seis candidatos del Anexo.</li>
+        <li><span class="check">✔</span> Recommendation Score generado automáticamente.</li>
+        <li><span class="check">✔</span> Hiring Risk Score generado automáticamente.</li>
+        <li><span class="check">✔</span> Confidence Level calculado.</li>
+        <li><span class="check">✔</span> JSON estructurado generado por el modelo.</li>
+        <li><span class="check">✔</span> Dashboard funcional en Google Sheets.</li>
+        <li><span class="check">✔</span> Flujo de screening demostrado mediante el prototipo.</li>
       </ul>
     </div>
 
     <div class="transp-card">
-      <h4>Qué decide el recruiter</h4>
+      <h4>Decisiones del Recruiter</h4>
       <ul>
-        <li><span class="check">→</span> Cultura y motivación.</li>
+        <li><span class="check">→</span> Evaluación cultural.</li>
+        <li><span class="check">→</span> Motivación del candidato.</li>
         <li><span class="check">→</span> Validación de inconsistencias.</li>
         <li><span class="check">→</span> Decisión final.</li>
-        <li><span class="check">→</span> Override del Recommendation Score.</li>
+        <li><span class="check">→</span> Override documentado del Recommendation Score.</li>
         <li><span class="check">→</span> Negociación salarial.</li>
       </ul>
+      <p style="font-size:11px;color:var(--gray-500);margin-top:12px;line-height:1.6;border-top:1px solid var(--gray-100);padding-top:10px;">Estas decisiones permanecen bajo juicio humano para reducir riesgos de automatización y mantener la responsabilidad del proceso de contratación.</p>
     </div>
 
     <div class="transp-card">
-      <h4>Riesgos conocidos</h4>
+      <h4>Componentes Mockeados</h4>
       <ul>
-        <li><span class="check">⚠</span> El reconocimiento de texto puede fallar con CVs escaneados.</li>
+        <li><span class="check">○</span> ATS representado conceptualmente.</li>
+        <li><span class="check">○</span> Flujo Make / n8n simulado.</li>
+        <li><span class="check">○</span> Integración mediante webhooks.</li>
+        <li><span class="check">○</span> Aprendizaje continuo basado en Quality of Hire.</li>
+        <li><span class="check">○</span> Auditoría automática.</li>
+        <li><span class="check">○</span> Versionado del Prompt.</li>
+      </ul>
+      <p style="font-size:11px;color:var(--gray-500);margin-top:12px;line-height:1.6;border-top:1px solid var(--gray-100);padding-top:10px;">Estos componentes forman parte de la arquitectura propuesta pero no fueron implementados dentro del alcance del prototipo.</p>
+    </div>
+
+    <div class="transp-card">
+      <h4>Riesgos Conocidos</h4>
+      <ul>
+        <li><span class="check">⚠</span> OCR puede fallar con CVs escaneados.</li>
         <li><span class="check">⚠</span> El modelo puede incorporar sesgos.</li>
         <li><span class="check">⚠</span> Ningún candidato debe descartarse automáticamente.</li>
-        <li><span class="check">⚠</span> El Confidence Level es una heurística, no una probabilidad estadística.</li>
+        <li><span class="check">⚠</span> Confidence Level es una heurística basada en completitud y consistencia del CV.</li>
       </ul>
     </div>
 
     <div class="transp-card">
-      <h4>Qué queda para producción</h4>
+      <h4>Siguiente Paso hacia Producción</h4>
       <ul>
+        <li><span class="check">→</span> Integración completa con ATS.</li>
+        <li><span class="check">→</span> Webhooks.</li>
+        <li><span class="check">→</span> Registro completo de recomendaciones.</li>
         <li><span class="check">→</span> Versionado del prompt.</li>
-        <li><span class="check">→</span> Integración ATS mediante webhooks.</li>
-        <li><span class="check">→</span> Aprendizaje automático basado en Quality of Hire.</li>
-        <li><span class="check">→</span> Auditoría periódica para identificar sesgos.</li>
-        <li><span class="check">→</span> Registro completo de recomendaciones para trazabilidad.</li>
+        <li><span class="check">→</span> Monitoreo de Quality of Hire.</li>
+        <li><span class="check">→</span> Aprendizaje continuo.</li>
+        <li><span class="check">→</span> Auditoría periódica del modelo.</li>
       </ul>
     </div>
 
@@ -657,7 +678,7 @@
 
   <div class="important-box">
     <strong>Importante</strong>
-    <p>Este prototipo automatiza únicamente el screening inicial. La decisión final siempre pertenece al recruiter.</p>
+    <p>Este prototipo automatiza únicamente el screening inicial. La decisión final de contratación siempre permanece en manos del recruiter. Las recomendaciones generadas por el AI Screening Engine son herramientas de apoyo para priorización y nunca reemplazan el juicio profesional del recruiter.</p>
   </div>
 </div>
 
