@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Screening Engine — Inlaze Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #635BFF;
+    --accent-light: #F0EFFF;
+    --accent-dark: #4F46E5;
+    --black: #09090B;
+    --gray-900: #18181B;
+    --gray-700: #3F3F46;
+    --gray-500: #71717A;
+    --gray-300: #D4D4D8;
+    --gray-100: #F4F4F5;
+    --gray-50: #FAFAFA;
+    --white: #FFFFFF;
+    --green: #16A34A;
+    --green-light: #F0FDF4;
+    --yellow: #CA8A04;
+    --yellow-light: #FEFCE8;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 16px rgba(0,0,0,0.06), 0 24px 48px rgba(0,0,0,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--white);
+    color: var(--gray-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--gray-100);
+    height: 56px;
+    display: flex; align-items: center;
+    padding: 0 40px;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--black);
+    text-decoration: none;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 28px; list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px; color: var(--gray-500);
+    text-decoration: none; transition: color .15s;
+  }
+
+  .nav-links a:hover { color: var(--black); }
+
+  .nav-pill {
+    font-size: 11px; font-weight: 600;
+    background: var(--accent-light); color: var(--accent);
+    padding: 4px 12px; border-radius: 20px; letter-spacing: .02em;
+  }
+
+  /* ---- SECTIONS ---- */
+  .section { padding: 96px 40px; max-width: 1080px; margin: 0 auto; }
+  .section-sm { padding: 64px 40px; max-width: 1080px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: clamp(26px, 3.5vw, 40px); font-weight: 700;
+    color: var(--black); letter-spacing: -.02em; line-height: 1.15;
+    margin-bottom: 10px;
+  }
+
+  .section-sub {
+    font-size: 16px; color: var(--gray-500); max-width: 500px;
+    line-height: 1.7; margin-bottom: 48px;
+  }
+
+  .sep { border: none; border-top: 1px solid var(--gray-100); max-width: 1080px; margin: 0 auto; }
+
+  /* ---- HERO ---- */
+  .hero {
+    padding: 120px 40px 96px;
+    max-width: 1080px; margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--accent);
+    background: var(--accent-light); padding: 6px 14px;
+    border-radius: 20px; margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 72px); font-weight: 700;
+    color: var(--black); letter-spacing: -.035em; line-height: 1.05;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em { color: var(--accent); font-style: normal; }
+
+  .hero-sub {
+    font-size: 18px; color: var(--gray-500); max-width: 540px;
+    line-height: 1.75; margin-bottom: 48px;
+  }
+
+  .hero-callout {
+    display: inline-block;
+    border: 1.5px solid var(--gray-200, #E4E4E7);
+    border-radius: var(--radius);
+    padding: 18px 28px;
+    background: var(--gray-50);
+    font-size: 15px; font-weight: 600; color: var(--gray-700);
+    font-style: italic;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hero-callout span { color: var(--accent); font-style: normal; }
+
+  /* ---- ARCH ---- */
+  .arch-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; margin: 48px 0 24px;
+  }
+
+  .arch-node {
+    border: 1.5px solid var(--gray-300);
+    border-radius: var(--radius-sm, 8px);
+    padding: 10px 32px;
+    font-size: 13px; font-weight: 600; color: var(--gray-900);
+    background: var(--white); text-align: center; min-width: 200px;
+    transition: border-color .15s, box-shadow .15s;
+    cursor: default;
+  }
+
+  .arch-node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  .arch-node.accent {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  .arch-node.light {
+    background: var(--gray-50); color: var(--gray-700);
+    font-size: 12px; min-width: 150px; padding: 8px 16px;
+  }
+
+  .arch-outputs {
+    display: flex; gap: 10px; justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .arch-arrow {
+    width: 1px; height: 24px; background: var(--gray-300);
+    margin: 0 auto; position: relative;
+  }
+
+  .arch-arrow::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 50%;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--gray-300);
+  }
+
+  .arch-note {
+    text-align: center; font-size: 12px; color: var(--gray-500);
+    font-style: italic; margin-top: 8px;
+  }
+
+  /* ---- CARDS GRID ---- */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px; margin-top: 48px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    transition: box-shadow .2s, transform .2s, border-color .2s;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-3px);
+    border-color: rgba(99,91,255,.18);
+  }
+
+  .card-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-light); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .card h3 {
+    font-size: 15px; font-weight: 600; color: var(--black);
+    margin-bottom: 8px; letter-spacing: -.01em;
+  }
+
+  .card p {
+    font-size: 13px; color: var(--gray-500); line-height: 1.65;
+    flex: 1; margin-bottom: 22px;
+  }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif;
+    padding: 9px 18px; border-radius: 8px; border: none;
+    cursor: pointer; text-decoration: none;
+    transition: all .15s; width: fit-content;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+
+  .btn-outline {
+    background: transparent; color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+  }
+
+  .btn-outline:hover { background: var(--gray-50); }
+
+  /* ---- TRANSPARENCY CARDS ---- */
+  .transp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-top: 48px;
+  }
+
+  .transp-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .transp-card h4 {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+  }
+
+  .transp-card ul { list-style: none; }
+
+  .transp-card li {
+    font-size: 13px; color: var(--gray-700); padding: 5px 0;
+    border-bottom: 1px solid var(--gray-100); line-height: 1.5;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+
+  .transp-card li:last-child { border-bottom: none; }
+
+  .transp-card li .check { color: var(--accent); flex-shrink: 0; }
+
+  .important-box {
+    margin-top: 24px;
+    background: var(--accent-light);
+    border: 1.5px solid rgba(99,91,255,.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+
+  .important-box strong {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent);
+    display: block; margin-bottom: 8px;
+  }
+
+  .important-box p {
+    font-size: 14px; font-weight: 500; color: var(--gray-900); margin: 0;
+  }
+
+  /* ---- MODAL ---- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(9,9,11,.55);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; transition: opacity .2s;
+  }
+
+  .modal-overlay.open { display: flex; }
+  .modal-overlay.visible { opacity: 1; }
+
+  .modal {
+    background: var(--white); border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    width: 100%; max-width: 680px;
+    max-height: 85vh; overflow: hidden;
+    display: flex; flex-direction: column;
+    transform: translateY(16px) scale(.98);
+    transition: transform .2s;
+  }
+
+  .modal-overlay.visible .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 0;
+    border-bottom: 1px solid var(--gray-100);
+    padding-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-size: 15px; font-weight: 700; color: var(--black);
+  }
+
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--gray-100); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-500); font-size: 16px; transition: background .15s;
+  }
+
+  .modal-close:hover { background: var(--gray-200, #E4E4E7); }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px; padding: 12px 24px 0;
+    border-bottom: 1px solid var(--gray-100); flex-shrink: 0;
+  }
+
+  .tab-btn {
+    font-size: 13px; font-weight: 500; font-family: 'Inter', sans-serif;
+    padding: 7px 16px; border-radius: 8px; border: none;
+    cursor: pointer; color: var(--gray-500); background: transparent;
+    transition: all .15s; margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .tab-btn.active {
+    color: var(--accent); background: var(--accent-light);
+    border-bottom-color: var(--accent);
+  }
+
+  .modal-body {
+    flex: 1; overflow-y: auto; padding: 24px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CODE BLOCK */
+  .code-wrap {
+    background: #09090B; border-radius: 10px;
+    padding: 18px 20px; position: relative; margin-top: 12px;
+  }
+
+  .code-wrap pre {
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 12px; color: #D4D4D8; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-all;
+    max-height: 340px; overflow-y: auto;
+  }
+
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 11px; font-weight: 600; font-family: 'Inter', sans-serif;
+    padding: 5px 12px; border-radius: 6px; border: none; cursor: pointer;
+    background: rgba(255,255,255,.1); color: #A1A1AA;
+    transition: background .15s;
+  }
+
+  .copy-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+  /* SCORING */
+  .scoring-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin: 16px 0 20px;
+  }
+
+  .score-item {
+    background: var(--gray-50); border: 1px solid var(--gray-100);
+    border-radius: 10px; padding: 14px; text-align: center;
+  }
+
+  .score-pct {
+    font-size: 22px; font-weight: 700; color: var(--accent);
+    display: block; margin-bottom: 4px;
+  }
+
+  .score-label { font-size: 11px; color: var(--gray-500); font-weight: 500; }
+
+  .rules-list { margin: 12px 0; }
+
+  .rule-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 14px; border-radius: 8px; margin-bottom: 6px;
+    font-size: 13px; font-weight: 600;
+  }
+
+  .rule-interview { background: var(--green-light); color: var(--green); }
+  .rule-manual { background: var(--yellow-light); color: var(--yellow); }
+  .rule-discard { background: var(--red-light); color: var(--red); }
+
+  .rule-cond { font-weight: 400; color: inherit; opacity: .75; margin-right: 4px; }
+
+  .score-note {
+    font-size: 12px; color: var(--gray-500); font-style: italic;
+    border-top: 1px solid var(--gray-100); padding-top: 12px; margin-top: 8px;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--gray-50); border-top: 1px solid var(--gray-100);
+    padding: 36px 40px; text-align: center;
+  }
+
+  footer p { font-size: 12px; color: var(--gray-500); margin-bottom: 4px; }
+
+  footer strong { color: var(--gray-700); font-weight: 600; }
+
+  /* ---- REVEAL ---- */
+  .reveal {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 700px) {
+    nav { padding: 0 20px; }
+    .hero, .section, .section-sm { padding: 60px 20px; }
+    .nav-links { display: none; }
+    .scoring-grid { grid-template-columns: repeat(2, 1fr); }
+    .modal { max-height: 95vh; }
+    footer { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-dot"></div>
+    AI Screening Engine
+  </a>
+  <ul class="nav-links">
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#entregables">Entregables</a></li>
+    <li><a href="#transparencia">Transparencia</a></li>
+    <li><span class="nav-pill">Inlaze · 2026</span></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero reveal">
+  <div class="hero-badge">
+    <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+    Take Home Assessment · Inlaze
+  </div>
+  <h1>AI Screening<br><em>Engine</em></h1>
+  <p class="hero-sub">Sistema de screening asistido por IA para automatizar la evaluación inicial de candidatos manteniendo la decisión final en manos del recruiter.</p>
+  <div class="hero-callout">
+    "<span>La IA recomienda.</span> El recruiter decide."
+  </div>
+</div>
+
+<hr class="sep">
+
+<!-- ARQUITECTURA -->
+<div class="section reveal" id="arquitectura">
+  <div class="eyebrow">Sistema</div>
+  <h2 class="section-title">Arquitectura del Sistema</h2>
+  <p class="section-sub">Flujo completo desde la recepción del CV hasta la decisión final del recruiter.</p>
+
+  <div class="arch-wrap">
+    <div class="arch-node">Nuevo CV en ATS</div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node">Make / n8n</div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node accent">Claude API<br><small style="font-weight:400;font-size:11px;opacity:.85;">(LLM utilizado en este prototipo)</small></div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node accent">AI Screening Engine</div>
+    <div class="arch-arrow"></div>
+    <div class="arch-outputs">
+      <div class="arch-node light">Recommendation Score</div>
+      <div class="arch-node light">Hiring Risk Score</div>
+      <div class="arch-node light">Confidence Level</div>
+      <div class="arch-node light">Interview Questions</div>
+      <div class="arch-node light">JSON</div>
+    </div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node">Google Sheets</div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node">Recruiter Review</div>
+    <div class="arch-arrow"></div>
+    <div class="arch-node accent">Interview / Discard</div>
+  </div>
+
+  <p class="arch-note">La arquitectura es independiente del modelo y puede adaptarse fácilmente a GPT, Claude, Gemini y modelos Open Source.</p>
+</div>
+
+<hr class="sep">
+
+<!-- ENTREGABLES -->
+<div class="section reveal" id="entregables">
+  <div class="eyebrow">Proyecto</div>
+  <h2 class="section-title">Entregables</h2>
+  <p class="section-sub">Todos los artefactos desarrollados como parte de este assessment.</p>
+
+  <div class="cards-grid">
+
+    <!-- 1: Shortlist -->
+    <div class="card">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Shortlist Priorizada</h3>
+      <p>Evaluación y priorización de candidatos utilizando un modelo estructurado basado en impacto, requisitos obligatorios y Hiring Risk Score.</p>
+      <a href="https://drive.google.com/file/d/1OH8pcMlXMWMTEXa62CDRLImGIolf00B7/view?usp=sharing" target="_blank" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Ver PDF
+      </a>
+    </div>
+
+    <!-- 2: AI Screening Engine -->
+    <div class="card">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      </div>
+      <h3>AI Screening Engine</h3>
+      <p>Motor de evaluación utilizado para generar automáticamente el análisis de candidatos con prompt, JSON output y scoring logic.</p>
+      <button onclick="openModal()" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Explorar
+      </button>
+    </div>
+
+    <!-- 3: Dashboard -->
+    <div class="card">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </div>
+      <h3>Dashboard Prototype</h3>
+      <p>Visualización del screening generado por IA y validación del recruiter utilizando Google Sheets con fórmulas funcionales.</p>
+      <a href="https://docs.google.com/spreadsheets/d/1O5qL75AqS2evOxqZ5JTlnY9JqXMtR73Gd14wpYFj5Lk/edit?usp=sharing" target="_blank" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Abrir Dashboard
+      </a>
+    </div>
+
+    <!-- 4: Documentación -->
+    <div class="card">
+      <div class="card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
+      <h3>Documentación Técnica</h3>
+      <p>Documento completo con la evaluación realizada, metodología, Hiring Risk Score, arquitectura y ciclo de aprendizaje continuo.</p>
+      <a href="https://drive.google.com/file/d/1wQcM4pwR2KTXFi7fgJHZ5h5rCc2youGs/view?usp=sharing" target="_blank" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Ver PDF
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<hr class="sep">
+
+<!-- TRANSPARENCIA -->
+<div class="section reveal" id="transparencia">
+  <div class="eyebrow">Alcance</div>
+  <h2 class="section-title">Transparencia del Prototipo</h2>
+  <p class="section-sub">Qué fue implementado, qué decide el recruiter y qué queda para producción.</p>
+
+  <div class="transp-grid">
+
+    <div class="transp-card">
+      <h4>Alcance del prototipo</h4>
+      <ul>
+        <li><span class="check">✓</span> Prompt ejecutado sobre los seis candidatos del Anexo.</li>
+        <li><span class="check">✓</span> Evaluación real realizada mediante Claude API.</li>
+        <li><span class="check">✓</span> JSON generado por el modelo.</li>
+        <li><span class="check">✓</span> Registro manual en Google Sheets simulando la integración.</li>
+      </ul>
+    </div>
+
+    <div class="transp-card">
+      <h4>Qué decide el recruiter</h4>
+      <ul>
+        <li><span class="check">→</span> Cultura y motivación.</li>
+        <li><span class="check">→</span> Validación de inconsistencias.</li>
+        <li><span class="check">→</span> Decisión final.</li>
+        <li><span class="check">→</span> Override del Recommendation Score.</li>
+        <li><span class="check">→</span> Negociación salarial.</li>
+      </ul>
+    </div>
+
+    <div class="transp-card">
+      <h4>Riesgos conocidos</h4>
+      <ul>
+        <li><span class="check">⚠</span> El reconocimiento de texto puede fallar con CVs escaneados.</li>
+        <li><span class="check">⚠</span> El modelo puede incorporar sesgos.</li>
+        <li><span class="check">⚠</span> Ningún candidato debe descartarse automáticamente.</li>
+        <li><span class="check">⚠</span> El Confidence Level es una heurística, no una probabilidad estadística.</li>
+      </ul>
+    </div>
+
+    <div class="transp-card">
+      <h4>Qué queda para producción</h4>
+      <ul>
+        <li><span class="check">→</span> Versionado del prompt.</li>
+        <li><span class="check">→</span> Integración ATS mediante webhooks.</li>
+        <li><span class="check">→</span> Aprendizaje automático basado en Quality of Hire.</li>
+        <li><span class="check">→</span> Auditoría periódica para identificar sesgos.</li>
+        <li><span class="check">→</span> Registro completo de recomendaciones para trazabilidad.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="important-box">
+    <strong>Importante</strong>
+    <p>Este prototipo automatiza únicamente el screening inicial. La decisión final siempre pertenece al recruiter.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>AI Screening Engine Prototype</strong></p>
+  <p>Technical Assessment &nbsp;·&nbsp; Built with HTML + CSS + JavaScript</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-title">AI Screening Engine</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('prompt', this)">Prompt</button>
+      <button class="tab-btn" onclick="switchTab('json', this)">JSON Output</button>
+      <button class="tab-btn" onclick="switchTab('scoring', this)">Scoring Logic</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- PROMPT TAB -->
+      <div class="tab-panel active" id="tab-prompt">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyPrompt()">Copiar</button>
+          <pre id="promptCode">Eres un sistema de screening de candidatos AI-native.
+Analiza cada candidato y devuelve ÚNICAMENTE un array JSON válido,
+sin texto adicional, sin markdown, sin explicaciones.
+
+VACANTE: SAC Backoffice bilingüe - iGaming - 100% remoto - contractor
+Fee: USD 1.000-1.200
+
+CRITERIOS DE EVALUACIÓN:
+- must_have_score (0-5): 2+ años soporte, español nativo + inglés B2+,
+  manejo tickets/CRM, disponibilidad remota
+- impact_score (0-5): evidencia medible de mejoras, automatizaciones
+  o resultados construidos
+- nice_to_have_score (0-5): iGaming, portugués, output concreto construido
+- hiring_risk_score (0-5): nunca asignes 0; siempre existe algún nivel
+  de incertidumbre. Considera: brechas en requisitos, consistencia de
+  trayectoria, viabilidad de contratación e incertidumbre de información.
+- recommendation_score (0-5): modelo ponderado normalizado
+  (must_have 40%, impact 35%, nice_to_have 15%, hiring_risk -10%)
+- confidence_level: HIGH | MEDIUM | LOW
+  Refleja la completitud, consistencia y verificabilidad del CV.
+  No es una probabilidad estadística.
+- recommended_next_step: INTERVIEW | MANUAL_REVIEW | DISCARD
+  (INTERVIEW >= 4.0, MANUAL_REVIEW 3.0-3.9, DISCARD < 3.0)
+
+CANDIDATOS:
+A - Mariana: 3 años soporte, inglés C1, construyó macros que bajaron
+respuesta de 8 a 3 min y CSAT a 91%, remota 2 años. Fee USD 1.100.
+B - Diego: 5 años "liderando" soporte, lenguaje vago sin métricas,
+inglés intermedio. Fee USD 1.800.
+C - Sofía: 1 año soporte, montó bot FAQ en Tidio que resuelve 40%
+tickets nivel 1, autodidacta, bilingüe. Fee USD 800.
+D - Roberto: 6 años mismo rol, sin mejoras ni outputs, inglés básico.
+Fee USD 1.600.
+E - Camila: 4 empleos en 2 años, títulos inconsistentes con funciones,
+no explica salidas, inglés C1. Fee USD 1.200.
+F - Andrés: 3 años soporte iGaming, bilingüe + portugués, redujo churn
+12% con flujo que diseñó, métricas claras. Fee USD 1.150.
+
+Para cada candidato devuelve exactamente este formato:
+{
+  "candidate": "letra - nombre",
+  "screening_date": "2026-06-25T10:15:00Z",
+  "engine_version": "v1.0",
+  "must_have_score": X,
+  "impact_score": X,
+  "nice_to_have_score": X,
+  "hiring_risk_score": X,
+  "hiring_risk_explanation": "una línea",
+  "recommendation_score": X.X,
+  "confidence_level": "HIGH" | "MEDIUM" | "LOW",
+  "recommended_next_step": "INTERVIEW" | "MANUAL_REVIEW" | "DISCARD",
+  "red_flags": [],
+  "biggest_strength": "una línea",
+  "biggest_risk": "una línea",
+  "interview_questions": ["pregunta 1", "pregunta 2", "pregunta 3"],
+  "recruiter_score": null,
+  "final_score": null,
+  "override_reason": null
+}</pre>
+        </div>
+      </div>
+
+      <!-- JSON TAB -->
+      <div class="tab-panel" id="tab-json">
+        <p style="font-size:13px;color:var(--gray-500);line-height:1.65;margin-bottom:20px;">
+          Salida estructurada generada automáticamente por el AI Screening Engine. Cada candidato produce un objeto JSON con scores, señales de alerta, fortalezas y preguntas de entrevista personalizadas.
+        </p>
+        <a href="https://drive.google.com/file/d/15P3aOZy9ou4pCvbUnXdBTOFG8lIHC-G1/view?usp=sharing" target="_blank" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Ver JSON
+        </a>
+      </div>
+
+      <!-- SCORING TAB -->
+      <div class="tab-panel" id="tab-scoring">
+        <h4 style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:14px;">Recommendation Score</h4>
+        <div class="scoring-grid">
+          <div class="score-item"><span class="score-pct">40%</span><span class="score-label">Must Have</span></div>
+          <div class="score-item"><span class="score-pct">35%</span><span class="score-label">Impact</span></div>
+          <div class="score-item"><span class="score-pct">15%</span><span class="score-label">Nice to Have</span></div>
+          <div class="score-item"><span class="score-pct" style="color:var(--red);">-10%</span><span class="score-label">Hiring Risk</span></div>
+        </div>
+        <h4 style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:10px;">Reglas de decisión</h4>
+        <div class="rules-list">
+          <div class="rule-item rule-interview">
+            <span class="rule-cond">Score &ge; 4.0</span> &rarr; INTERVIEW
+          </div>
+          <div class="rule-item rule-manual">
+            <span class="rule-cond">Score 3.0 – 3.9</span> &rarr; MANUAL REVIEW
+          </div>
+          <div class="rule-item rule-discard">
+            <span class="rule-cond">Score &lt; 3.0</span> &rarr; DISCARD
+          </div>
+        </div>
+        <p class="score-note">El Recommendation Score es una métrica interna de priorización. No representa una probabilidad de contratación.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => revealObs.observe(el));
+
+  // Stagger cards
+  document.querySelectorAll('.cards-grid .card').forEach((c, i) => {
+    c.style.transitionDelay = i * 0.07 + 's';
+  });
+
+  // Modal
+  function openModal() {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.style.display = 'flex';
+    requestAnimationFrame(() => overlay.classList.add('visible'));
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.remove('visible');
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+    }, 200);
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Tabs
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Copy prompt
+  function copyPrompt() {
+    const text = document.getElementById('promptCode').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = 'Copiar', 2000);
+    });
+  }
+</script>
+</body>
+</html>
